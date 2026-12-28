@@ -13,11 +13,11 @@
   <link rel="preload" href="assets/sunset.webp" as="image" fetchpriority="high">
   <link rel="preload" href="fonts/cormorant.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/cormorant-italic.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <link rel="stylesheet" href="gallery.css">
   <script defer src="film.js"></script>
   <script defer src="gallery.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="definitions" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -160,9 +160,12 @@
   <button class="circle dismiss" aria-label="Close film" autofocus><svg><use href="#close"/></svg></button>
   <video controls muted playsinline preload="none" poster="media/poster.webp" aria-label="Silent aerial film over Dubai, through the living room and out to the pool at sunset"></video>
 </dialog>
+<button class="shortcut" aria-label="Open section menu" aria-haspopup="dialog"><i></i><i></i></button>
 <dialog id="menu" aria-label="Navigation">
   <button class="circle dismiss" aria-label="Close navigation" autofocus><svg><use href="#close"/></svg></button>
-  <nav aria-label="Mobile navigation">
+  <img src="assets/terrace.webp" loading="lazy" alt="">
+  <nav aria-label="Section navigation">
+    <a href="#top">Villa <em>Sadaf</em></a>
     <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#gallery">Gallery</a>
   </nav>
 </dialog>

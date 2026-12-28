@@ -12,7 +12,7 @@
   const arch = $('#arch-path'), track = $('.track i'), caption = $('#chapter-name');
   const interiors = $('.interiors'), rooms = $('.rooms'), left = $('.inward img'), right = $('.outward img');
   const outward = $('.outward'), choices = all('.view-picker button'), roomPhoto = $('.rooms .expand');
-  const footer = $('footer'), coast = $('footer img');
+  const footer = $('footer'), coast = $('footer img'), shortcut = $('.shortcut');
   const film = window.SadafFilm?.(frame);
 
   // Spread the quick move through the portal over more of the scroll range.
@@ -30,7 +30,7 @@
   const toScroll = p => (opening + p*(1-opening)) * distance;
   let chapter = -1, camera = -1, roomPos = -1, angle = -1, inside = false;
   let distance, roomStart, roomLength, footStart, height, raf, previous;
-  let position = scrollY;
+  let position = scrollY, settle;
   function moveTo(y) {
     window.scrollTo({top:Math.max(0,y), behavior:reduced.matches?'instant':'smooth'});
   }
@@ -54,28 +54,37 @@
     const progress = clamp((s-opening)/(1-opening));
     if (inside !== (reveal>.88)) {
       inside = !inside;
-      cover.inert = inside;
       flight.inert = !inside;
     }
+    cover.inert = reveal > .35;
     flight.style.visibility = reveal ? 'visible' : 'hidden';
     flight.style.clipPath = reveal===1 || reduced.matches ? 'none' : 'url(#arch-mask)';
     if (reveal<1) {
       aperture(reveal);
       cover.style.setProperty('--scale',1+reveal*.19);
       cover.style.setProperty('--lift',reveal*100+'px');
-      cover.style.setProperty('--opacity',1-smooth(s/(opening*.47)));
+      cover.style.setProperty('--opacity',1-smooth(reveal/.36));
+      cover.style.setProperty('--chrome',1-smooth(reveal/.48));
     }
     cover.style.visibility = reveal===1 ? 'hidden' : 'visible';
     ui.style.opacity = smooth((reveal-.81)/.19);
     const current = [0,.22,.47,.705,.897].filter(k=>k<=progress).length-1;
-    film?.seek(filmTime(reduced.matches ? stops[current] : progress));
+    const target = filmTime(reduced.matches ? stops[current] : progress);
+    // Keep the skyline in frame on a portrait screen, then center the front door.
+    const pan = reduced.matches ? 0 : 15 * (smooth(progress/.25)-1) + 7 * smooth((progress-.84)/.16);
+    frame.style.setProperty('--focal',50+pan+'%');
+    film?.seek(target);
+    // Blend adjacent frames only while the camera moves. Leave a single
+    // source frame on screen whenever someone stops to inspect a detail.
+    clearTimeout(settle);
+    settle = setTimeout(()=>film?.seek(Math.round(target*240)/240),90);
     track.style.transform = 'scaleX('+progress+')';
     if (chapter!==current) {
       chapter = current;
       const button = chapters[current];
       $('#chapter-count').textContent = pad(chapter+1);
       caption.textContent = button.getAttribute('aria-label');
-      chapters.forEach(b=>b.toggleAttribute('aria-current',b===button));
+      chapters.forEach(b=>b===button ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current'));
       if (!reduced.matches && s>0) caption.animate([{opacity:.15,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:410,easing:'ease-out'});
     }
   }
@@ -106,6 +115,7 @@
     if (reduced.matches || Math.abs(delta)<.25 || Math.abs(delta)>height*.9) position=scrollY;
     else position += delta * (1-Math.exp(-elapsed/83));
     previous=time;
+    shortcut.classList.toggle('shown',scrollY > distance+height*.95 && scrollY < footStart-height*.15);
     tour(clamp(position/distance));
     salon(clamp((position-roomStart)/roomLength));
     if (!reduced.matches && position>footStart-height*1.2) {
@@ -151,7 +161,7 @@
     if(scrollY<height*.22)changeSlide(d);
     else if(inside && scrollY<=distance+4)moveTo(toScroll(stops[Math.min(4,Math.max(0,chapter+d))]));
   });
-  $('.burger').onclick=()=>menu.showModal();
+  $('.burger').onclick=shortcut.onclick=()=>menu.showModal();
   all('[data-watch]').forEach(b=>b.onclick=()=>{
     if(!feature.src) feature.src='media/tour.mp4';
     cinema.showModal();
