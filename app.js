@@ -141,7 +141,10 @@
     film.seek(filmTime(reduced.matches?stops[current]:progress));
     track.style.transform='scaleX('+progress+')';
     if(!scrubbing)range.value=Math.round(progress*1000);
-    if(!playing && progress<.999 && cruise.querySelector('span').textContent==='Replay')cruise.querySelector('span').textContent='Auto tour';
+    if(!playing){
+      const label=cruise.querySelector('span'), action=progress>.999?'Replay':'Auto tour';
+      if(label.textContent!==action)label.textContent=action;
+    }
     if (chapter!==current) {
       chapter=current;
       const button=chapters[current];
@@ -182,7 +185,7 @@
   const grounds=[
     [4,'At the heart of the upper floor, a garden brings daylight into the private rooms.'],
     [0,'A long pool runs parallel to the house. From the terrace, the arch appears a second time in the water.'],
-    [5,'A strip of sand separates the palms from the lagoon. The garden steps lead straight down to the water.']
+    [5,'A strip of sand separates the palms from the lagoon. The garden runs right down to the water.']
   ];
   let stop=0;
   function showStop(i){
@@ -295,7 +298,17 @@
     else return;
     e.preventDefault();
   });
-  $('.burger').onclick=shortcut.onclick=()=>menu.showModal();
+  const previews=all('.menu-preview img'), links=all('#menu nav a');
+  function preview(i){previews.forEach((pic,j)=>pic.classList.toggle('current',i===j))}
+  links.forEach((link,i)=>{
+    link.onpointerenter=link.onfocus=()=>preview(i);
+  });
+  $('.burger').onclick=shortcut.onclick=()=>{
+    const current=[0,toScroll(0),journey.offsetHeight,roomStart,$('#grounds').offsetTop,galleryStart]
+      .filter(offset=>scrollY+height*.24>=offset).length-1;
+    preview(current);
+    menu.showModal();
+  };
   all('[data-watch]').forEach(b=>b.onclick=()=>{
     if(!feature.src) feature.src='media/tour.mp4';
     cinema.showModal();
@@ -341,7 +354,9 @@
     if(playing||position!==scrollY)render();
   }
   function render(){if(!raf)raf=requestAnimationFrame(tick)}
+  let landmarks;
   function measure() {
+    const changed=height!==stage.offsetHeight || width!==stage.offsetWidth;
     height=stage.offsetHeight;
     width=stage.offsetWidth;
     distance=journey.offsetHeight-height;
@@ -349,6 +364,16 @@
     roomLength=interiors.offsetHeight-rooms.offsetHeight;
     footStart=footer.offsetTop;
     galleryStart=collection.offsetTop;
+    // Preserve the fraction of the active shot when rotating or resizing the viewport.
+    const next=[0,distance,journey.offsetHeight,roomStart,roomStart+roomLength,
+      $('#grounds').offsetTop,galleryStart,footStart,footer.offsetTop+footer.offsetHeight];
+    if(landmarks && changed && !playing && !document.querySelector('dialog[open]')){
+      let i=0;
+      while(i<landmarks.length-2 && position>=landmarks[i+1])i++;
+      const t=clamp((position-landmarks[i])/(landmarks[i+1]-landmarks[i]));
+      scrollTo({top:next[i]+t*(next[i+1]-next[i]),behavior:'instant'});
+    }
+    landmarks=next;
     camera=roomPos=-1;
     position=scrollY;
     photoWidth=Math.max(width,1.777*height);

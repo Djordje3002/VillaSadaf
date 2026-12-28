@@ -13,14 +13,14 @@
   <link rel="preload" href="assets/sunset.webp" as="image" fetchpriority="high">
   <link rel="preload" href="fonts/cormorant.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/cormorant-italic.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="gallery.css?v=3">
-  <link rel="stylesheet" href="architecture.css?v=3">
-  <script defer src="film.js?v=3"></script>
-  <script defer src="director.js?v=3"></script>
-  <script defer src="architecture.js?v=3"></script>
-  <script defer src="gallery.js?v=3"></script>
-  <script defer src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="gallery.css?v=4">
+  <link rel="stylesheet" href="architecture.css?v=4">
+  <script defer src="film.js?v=4"></script>
+  <script defer src="director.js?v=4"></script>
+  <script defer src="architecture.js?v=4"></script>
+  <script defer src="gallery.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="definitions" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -369,7 +369,7 @@
       <div class="room-copy">
         <div class="room-kicker small">02 <i></i> Interiors</div>
         <div class="room-words" aria-live="polite">
-          <div class="room-title active" aria-hidden="false"><h2>The <em>salon</em></h2><p>A double-height room beneath the arch. Nine amber glass pendants carry the warm light down to the seating below.</p></div>
+          <div class="room-title active" aria-hidden="false"><h2>The <em>salon</em></h2><p>A double-height room beneath the arch. Amber glass pendants carry the warm light down to the seating below.</p></div>
           <div class="room-title" aria-hidden="true"><h2>The <em>suite</em></h2><p>Walnut fins screen the balcony. Beyond them, the view reaches over the palm crowns to the open water.</p></div>
           <div class="room-title" aria-hidden="true"><h2>The <em>bath</em></h2><p>A skylight opens above a limestone bath. In the afternoon, the bronze screen casts its pattern across the stone.</p></div>
           <div class="room-title" aria-hidden="true"><h2>The <em>terrace</em></h2><p>The glass doors slide away. From the edge of the rug, the stone terrace runs straight to the pool steps.</p></div>
@@ -401,9 +401,9 @@
       <div class="grounds-shade"></div>
       <div class="grounds-copy">
         <div class="small room-kicker">03 <i></i> Grounds</div>
-        <h2 id="grounds-heading">Along the<br><em>shore</em></h2>
+        <h2 id="grounds-heading">Along the <br><em>shore</em></h2>
         <div class="site-caption" aria-live="polite">
-          <h3>01 &nbsp; The courtyard</h3>
+          <h3>01  —  The courtyard</h3>
           <p>At the heart of the upper floor, a garden brings daylight into the private rooms.</p>
         </div>
         <div class="site-controls">
@@ -445,10 +445,21 @@
 <button class="shortcut" aria-label="Open section menu" aria-haspopup="dialog"><i></i><i></i></button>
 <dialog id="menu" aria-label="Navigation">
   <button class="circle dismiss" aria-label="Close navigation" autofocus><svg><use href="#close"/></svg></button>
-  <img src="assets/suite.webp" loading="lazy" alt="">
+  <div class="menu-preview" aria-hidden="true">
+    <img class="current" loading="lazy" src="assets/sunset.webp" alt="">
+    <img loading="lazy" src="assets/dubai.webp" alt="">
+    <img loading="lazy" src="assets/facade.webp" alt="">
+    <img loading="lazy" src="assets/suite.webp" alt="">
+    <img loading="lazy" src="assets/shore.webp" alt="">
+    <img loading="lazy" src="assets/blue.webp" alt="">
+  </div>
   <nav aria-label="Section navigation">
-    <a href="#top">Villa <em>Sadaf</em></a>
-    <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#grounds">Grounds</a><a href="#gallery">Gallery</a>
+    <a href="#top" style="--order:0"><span>Villa <em>Sadaf</em></span><img loading="lazy" src="assets/sunset.webp" alt=""></a>
+    <a href="#tour" style="--order:1"><span>The Tour</span><img loading="lazy" src="assets/dubai.webp" alt=""></a>
+    <a href="#architecture" style="--order:2"><span>Architecture</span><img loading="lazy" src="assets/facade.webp" alt=""></a>
+    <a href="#interiors" style="--order:3"><span>Interiors</span><img loading="lazy" src="assets/suite.webp" alt=""></a>
+    <a href="#grounds" style="--order:4"><span>Grounds</span><img loading="lazy" src="assets/shore.webp" alt=""></a>
+    <a href="#gallery" style="--order:5"><span>Gallery</span><img loading="lazy" src="assets/blue.webp" alt=""></a>
   </nav>
 </dialog>
 </body>
