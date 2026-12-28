@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Villa Sadaf — Dubai</title>
+  <meta name="description" content="A waterfront villa concept in Dubai. Follow the approach from the skyline, walk through the salon and explore the architecture of Villa Sadaf.">
+  <meta name="theme-color" content="#221e19">
+  <meta property="og:title" content="Villa Sadaf — Dubai">
+  <meta property="og:description" content="An architectural journey from the Dubai skyline to the water’s edge.">
+  <meta property="og:image" content="https://djordje3002.github.io/VillaSadaf/assets/sunset.webp">
+  <link rel="icon" href="assets/sadaf.svg">
+  <link rel="preload" href="assets/sunset.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="fonts/cormorant.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="fonts/cormorant-italic.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="film.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="definitions" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="shell" viewBox="0 0 64 60">
+    <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 54C21 40 19 19 32 3c13 16 11 37 0 51Z"/>
+      <path d="M32 54C20 45 11 31 14 11c13 7 18 25 18 43ZM32 54C44 45 53 31 50 11c-13 7-18 25-18 43Z"/>
+      <path d="M32 54C15 51 5 39 4 23c15 3 25 17 28 31ZM32 54c17-3 27-15 28-31-15 3-25 17-28 31Z"/>
+      <path d="M32 12v42M15 55h34"/>
+    </g>
+  </symbol>
+  <symbol id="right" viewBox="0 0 28 18"><path d="M1 9h25m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="play" viewBox="0 0 16 16"><path d="M3 2v12l10-6Z" fill="currentColor"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m3 3 18 18M3 21 21 3" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <defs><clipPath id="arch-mask" clipPathUnits="objectBoundingBox"><path id="arch-path" d="M0 1V0H1V1Z"/></clipPath></defs>
+</svg>
+<a class="skip" href="#architecture">Skip to architecture</a>
+<main>
+  <section id="top" class="journey" aria-label="Villa Sadaf film tour">
+    <div class="stage">
+      <div class="cover">
+        <div class="slides" aria-hidden="true">
+          <img class="scene visible" src="assets/sunset.webp" alt="" fetchpriority="high">
+          <img class="scene" src="assets/facade.webp" alt="" fetchpriority="low">
+          <img class="scene" src="assets/salon.webp" alt="" fetchpriority="low">
+          <img class="scene" src="assets/aerial.webp" alt="" fetchpriority="low">
+        </div>
+        <div class="veil"></div>
+        <div class="cover-words">
+          <div class="eyebrow"><span class="rule"></span>Dubai, UAE</div>
+          <h1><span>Villa</span> <em>Sadaf</em></h1>
+          <p>A private residence on the water’s edge</p>
+        </div>
+        <header class="mast">
+          <a class="wordmark" href="#top" aria-label="Sadaf home"><svg aria-hidden="true"><use href="#shell"/></svg>Sadaf</a>
+          <nav class="desktop" aria-label="Main navigation">
+            <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#gallery">Gallery</a>
+          </nav>
+          <button class="watch" data-watch><svg aria-hidden="true"><use href="#play"/></svg>Play film</button>
+          <button class="burger" aria-label="Open navigation" aria-haspopup="dialog"><i></i><i></i></button>
+        </header>
+        <div class="cover-bottom">
+          <a class="explore" href="#tour"><span class="circle down"><svg aria-hidden="true"><use href="#right"/></svg></span><span class="small">Scroll to explore</span></a>
+          <div class="slide-tools" role="group" aria-label="Cover photographs">
+            <span class="counter"><span id="slide-no">01</span><i></i><span>04</span></span>
+            <button class="circle prev" aria-label="Previous cover photograph"><svg><use href="#right"/></svg></button>
+            <button class="circle next" aria-label="Next cover photograph"><svg><use href="#right"/></svg></button>
+            <span class="sr" aria-live="polite" id="slide-alt">At sunset</span>
+          </div>
+        </div>
+      </div>
+      <div class="flight" id="tour" inert>
+        <div class="screen" aria-hidden="true"></div>
+        <div class="film-ui">
+          <div class="film-head">
+            <a href="#top" class="wordmark" aria-label="Back to the opening"><svg aria-hidden="true"><use href="#shell"/></svg>Sadaf</a>
+            <a href="#architecture" class="skip-tour">Skip tour <svg><use href="#right"/></svg></a>
+          </div>
+          <div class="film-index">
+            <div class="tour-text"><span class="small">The tour &nbsp; / &nbsp; <span id="chapter-count">01</span></span>
+              <h2 id="chapter-name">Dubai</h2>
+            </div>
+            <div class="chapters" aria-label="Tour chapters" role="group">
+              <div class="track"><i></i></div>
+              <button data-chapter="0" aria-label="Dubai"><span>Dubai</span></button>
+              <button data-chapter="1" aria-label="The approach"><span>The approach</span></button>
+              <button data-chapter="2" aria-label="The salon"><span>The salon</span></button>
+              <button data-chapter="3" aria-label="Poolside"><span>Poolside</span></button>
+              <button data-chapter="4" aria-label="Sundown"><span>Sundown</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="architecture paper" id="architecture" aria-labelledby="architecture-title">
+    <div class="section-cap"><span>01 &nbsp; / &nbsp; Architecture</span><i></i><svg><use href="#shell"/></svg></div>
+    <div class="architecture-grid">
+      <div class="details">
+        <h2 id="architecture-title" class="display reveal">A study <br>in <em>shade</em></h2>
+        <div class="detail-list">
+          <div class="detail open"><button aria-expanded="true" aria-controls="arch-copy"><span>The arch</span><i></i></button>
+            <div id="arch-copy"><p>A double-height arch frames the salon. Sunlight filters through its bronze lattice, tracing a pattern across the stone floor.</p></div></div>
+          <div class="detail"><button aria-expanded="false" aria-controls="screen-copy"><span>Timber screens</span><i></i></button>
+            <div id="screen-copy"><p>Vertical fins wrap the upper floor. From the terrace, the gaps narrow as you move, giving the rooms behind them privacy.</p></div></div>
+          <div class="detail"><button aria-expanded="false" aria-controls="water-copy"><span>The waterline</span><i></i></button>
+            <div id="water-copy"><p>Broad steps descend from the salon terrace into the pool. Beyond a narrow strip of garden, the lagoon comes into view.</p></div></div>
+        </div>
+      </div>
+      <div class="facade reveal">
+        <div class="model">
+          <img src="assets/facade.webp" width="1672" height="941" alt="The villa’s arch and timber screens reflected in the pool">
+          <button class="pin active" aria-label="Explore the arch" style="--x:50%;--y:30%"></button>
+          <button class="pin" aria-label="Explore the timber screens" style="--x:81%;--y:36%"></button>
+          <button class="pin" aria-label="Explore the waterline" style="--x:36%;--y:81%"></button>
+        </div>
+        <button class="expand" data-photo="0" aria-label="View the full façade"><svg><use href="#right"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section id="interiors" class="interiors" aria-labelledby="interiors-title">
+    <div class="rooms">
+      <div class="room inward"><img src="assets/salon.webp" alt="Warm travertine and walnut in the double-height living room"></div>
+      <div class="room outward"><img src="assets/terrace.webp" loading="lazy" alt="View out from the salon to the palm-lined lagoon"></div>
+      <div class="room-shade"></div>
+      <div class="room-content">
+        <div class="small">02 &nbsp; / &nbsp; Interiors</div>
+        <h2 id="interiors-title" class="display">The <em>salon</em></h2>
+        <div class="view-picker" role="group" aria-label="Salon angle">
+          <button class="picked" aria-pressed="true">Inside</button><button aria-pressed="false">Looking out</button>
+        </div>
+      </div>
+      <button class="expand" data-photo="1" aria-label="View the salon photograph"><svg><use href="#right"/></svg></button>
+    </div>
+  </section>
+  <section class="gallery paper" id="gallery" aria-labelledby="gallery-title">
+    <div class="section-cap"><span>03 &nbsp; / &nbsp; Gallery</span><i></i><svg><use href="#shell"/></svg></div>
+    <div class="gallery-heading">
+      <h2 class="display reveal" id="gallery-title">Seven <em>views</em></h2>
+      <div class="gallery-tools"><button aria-label="Previous view" class="circle prev"><svg><use href="#right"/></svg></button><button aria-label="Next view" class="circle next"><svg><use href="#right"/></svg></button></div>
+    </div>
+    <div class="rail" aria-label="Villa photographs" role="group">
+      <button data-photo="0"><span><img loading="lazy" src="assets/facade.webp" alt="The villa and its reflection"></span><b>01</b>Poolside</button>
+      <button data-photo="1"><span><img loading="lazy" src="assets/salon.webp" alt="The sunlit central hall"></span><b>02</b>The salon</button>
+      <button data-photo="2"><span><img loading="lazy" src="assets/terrace.webp" alt="Looking out across the lagoon"></span><b>03</b>The terrace</button>
+      <button data-photo="3"><span><img loading="lazy" src="assets/sunset.webp" alt="The villa in the evening"></span><b>04</b>At sunset</button>
+      <button data-photo="4"><span><img loading="lazy" src="assets/aerial.webp" alt="Aerial photograph of the property"></span><b>05</b>From above</button>
+      <button data-photo="5"><span><img loading="lazy" src="assets/shore.webp" alt="The villa’s garden beside the beach"></span><b>06</b>The shoreline</button>
+      <button data-photo="6"><span><img loading="lazy" src="assets/dubai.webp" alt="The skyline beyond the villa"></span><b>07</b>Dubai skyline</button>
+    </div>
+    <div class="rail-track"><i></i></div>
+  </section>
+</main>
+<footer>
+  <img src="assets/shore.webp" loading="lazy" alt="">
+  <div class="end-title reveal"><svg aria-hidden="true"><use href="#shell"/></svg><p>Villa <em>Sadaf</em></p><button class="watch" data-watch><svg><use href="#play"/></svg>Play film</button></div>
+  <div class="end-line"><span>Villa Sadaf &nbsp; / &nbsp; Dubai</span><span>Architectural concept</span><a href="#top">Back to top <svg><use href="#right"/></svg></a></div>
+</footer>
+<dialog id="cinema" aria-label="Villa Sadaf film">
+  <button class="circle dismiss" aria-label="Close film" autofocus><svg><use href="#close"/></svg></button>
+  <video controls muted playsinline preload="none" poster="media/poster.webp" aria-label="Silent aerial film over Dubai, through the living room and out to the pool at sunset"></video>
+</dialog>
+<dialog id="menu" aria-label="Navigation">
+  <button class="circle dismiss" aria-label="Close navigation" autofocus><svg><use href="#close"/></svg></button>
+  <nav aria-label="Mobile navigation">
+    <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#gallery">Gallery</a>
+  </nav>
+</dialog>
+</body>
+</html>
