@@ -13,11 +13,14 @@
   <link rel="preload" href="assets/sunset.webp" as="image" fetchpriority="high">
   <link rel="preload" href="fonts/cormorant.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/cormorant-italic.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="gallery.css">
-  <script defer src="film.js"></script>
-  <script defer src="gallery.js"></script>
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="gallery.css?v=3">
+  <link rel="stylesheet" href="architecture.css?v=3">
+  <script defer src="film.js?v=3"></script>
+  <script defer src="director.js?v=3"></script>
+  <script defer src="architecture.js?v=3"></script>
+  <script defer src="gallery.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="definitions" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -32,6 +35,10 @@
   <symbol id="right" viewBox="0 0 28 18"><path d="M1 9h25m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
   <symbol id="play" viewBox="0 0 16 16"><path d="M3 2v12l10-6Z" fill="currentColor"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m3 3 18 18M3 21 21 3" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.57 4.57l1.77 1.77m11.32 11.32 1.77 1.77m-14.86 0 1.77-1.77M17.66 6.34l1.77-1.77"/></g></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M18.4 16.6A9.5 9.5 0 0 1 7.4 3.4a9.6 9.6 0 1 0 13.2 12.4 10 10 0 0 1-2.2.8Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2h3v12H3zM10 2h3v12h-3z"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
   <defs><clipPath id="arch-mask" clipPathUnits="objectBoundingBox"><path id="arch-path" d="M0 1V0H1V1Z"/></clipPath></defs>
 </svg>
 <a class="skip" href="#architecture">Skip to architecture</a>
@@ -40,10 +47,9 @@
     <div class="stage">
       <div class="cover">
         <div class="slides" aria-hidden="true">
-          <img class="scene visible" src="assets/sunset.webp" alt="" fetchpriority="high">
-          <img class="scene" src="assets/facade.webp" alt="" fetchpriority="low">
-          <img class="scene" src="assets/salon.webp" alt="" fetchpriority="low">
-          <img class="scene" src="assets/aerial.webp" alt="" fetchpriority="low">
+          <img class="scene day" src="assets/sunset.webp" alt="" fetchpriority="high">
+          <img class="scene night" src="assets/blue.webp" alt="" fetchpriority="low">
+          <canvas class="glints"></canvas>
         </div>
         <div class="veil"></div>
         <div class="cover-words">
@@ -54,18 +60,20 @@
         <header class="mast">
           <a class="wordmark" href="#top" aria-label="Sadaf home"><svg aria-hidden="true"><use href="#shell"/></svg>Sadaf</a>
           <nav class="desktop" aria-label="Main navigation">
-            <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#gallery">Gallery</a>
+            <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#grounds">Grounds</a><a href="#gallery">Gallery</a>
           </nav>
           <button class="watch" data-watch><svg aria-hidden="true"><use href="#play"/></svg>Play film</button>
           <button class="burger" aria-label="Open navigation" aria-haspopup="dialog"><i></i><i></i></button>
         </header>
         <div class="cover-bottom">
           <a class="explore" href="#tour"><span class="circle down"><svg aria-hidden="true"><use href="#right"/></svg></span><span class="small">Scroll to explore</span></a>
-          <div class="slide-tools" role="group" aria-label="Cover photographs">
-            <span class="counter"><span id="slide-no">01</span><i></i><span>04</span></span>
-            <button class="circle prev" aria-label="Previous cover photograph"><svg><use href="#right"/></svg></button>
-            <button class="circle next" aria-label="Next cover photograph"><svg><use href="#right"/></svg></button>
-            <span class="sr" aria-live="polite" id="slide-alt">At sunset</span>
+          <div class="sundial" role="group" aria-label="Change the light at the villa">
+            <output for="light-level" class="small">Golden hour</output>
+            <button aria-label="Show golden hour"><svg><use href="#sun"/></svg></button>
+            <div class="dial-scale"><i></i>
+              <input aria-label="Sunset to night" aria-valuetext="Golden hour" id="light-level" type="range" min="0" max="100" value="0">
+            </div>
+            <button aria-label="Show blue hour"><svg><use href="#moon"/></svg></button>
           </div>
         </div>
       </div>
@@ -74,85 +82,359 @@
         <div class="film-ui">
           <div class="film-head">
             <a href="#top" class="wordmark" aria-label="Back to the opening"><svg aria-hidden="true"><use href="#shell"/></svg>Sadaf</a>
-            <a href="#architecture" class="skip-tour">Skip tour <svg><use href="#right"/></svg></a>
+            <div class="tour-nav">
+              <button id="cruise"><svg aria-hidden="true"><use href="#play"/></svg><span>Auto tour</span></button>
+              <a href="#architecture" class="skip-tour">Skip tour <svg><use href="#right"/></svg></a>
+            </div>
           </div>
           <div class="film-index">
-            <div class="tour-text"><span class="small">The tour &nbsp; / &nbsp; <span id="chapter-count">01</span></span>
-              <h2 id="chapter-name">Dubai</h2>
+            <div class="tour-text">
+              <span class="small chapter-id"><span id="chapter-count">01</span> <i></i> 05</span>
+              <h2 id="chapter-name">Above Dubai</h2>
             </div>
             <div class="chapters" aria-label="Tour chapters" role="group">
-              <div class="track"><i></i></div>
-              <button data-chapter="0" aria-label="Dubai"><span>Dubai</span></button>
+              <div class="track"><i></i></div><input type="range" min="0" max="1000" value="0" aria-label="Tour position" id="seek">
+              <button data-chapter="0" aria-label="Above Dubai"><span>Above Dubai</span></button>
               <button data-chapter="1" aria-label="The approach"><span>The approach</span></button>
               <button data-chapter="2" aria-label="The salon"><span>The salon</span></button>
               <button data-chapter="3" aria-label="Poolside"><span>Poolside</span></button>
-              <button data-chapter="4" aria-label="Sundown"><span>Sundown</span></button>
+              <button data-chapter="4" aria-label="Last light"><span>Last light</span></button>
             </div>
           </div>
         </div>
       </div>
     </div>
   </section>
-  <section class="architecture paper" id="architecture" aria-labelledby="architecture-title">
-    <div class="section-cap"><span>01 &nbsp; / &nbsp; Architecture</span><i></i><svg><use href="#shell"/></svg></div>
-    <div class="architecture-grid">
-      <div class="details">
-        <h2 id="architecture-title" class="display reveal">A study <br>in <em>shade</em></h2>
-        <div class="detail-list">
-          <div class="detail open"><button aria-expanded="true" aria-controls="arch-copy"><span>The arch</span><i></i></button>
-            <div id="arch-copy"><p>A double-height arch frames the salon. Sunlight filters through its bronze lattice, tracing a pattern across the stone floor.</p></div></div>
-          <div class="detail"><button aria-expanded="false" aria-controls="screen-copy"><span>Timber screens</span><i></i></button>
-            <div id="screen-copy"><p>Vertical fins wrap the upper floor. From the terrace, the gaps narrow as you move, giving the rooms behind them privacy.</p></div></div>
-          <div class="detail"><button aria-expanded="false" aria-controls="water-copy"><span>The waterline</span><i></i></button>
-            <div id="water-copy"><p>Broad steps descend from the salon terrace into the pool. Beyond a narrow strip of garden, the lagoon comes into view.</p></div></div>
+  <section class="sda" id="architecture" aria-labelledby="architecture-title">
+    <header class="sda-intro">
+      <div>
+        <span class="sda-kicker">01 &nbsp; / &nbsp; Architecture</span>
+        <h2 id="architecture-title">Line to <em>light</em></h2>
+      </div>
+      <p>At the heart of the villa, a bronze lattice filters the afternoon sun. Its pattern travels across the salon as the light shifts.</p>
+    </header>
+    <figure class="sda-figure">
+      <div class="sda-sheet">
+        <svg class="sda-drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <defs>
+            <pattern id="sda-stone" width="154" height="44" patternUnits="userSpaceOnUse">
+              <path d="M0 .5H154M0 22H154M48 0V22M125 22V44M2 6H44M50 10H92M68 33H117M129 39H145" stroke="#836246" stroke-width=".65" opacity=".31"/>
+            </pattern>
+            <pattern id="sda-shade" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M-1 1 1-1M-1 7 7-1M5 7 7 5" stroke="#7c5530" stroke-width=".84" opacity=".51"/>
+            </pattern>
+            <pattern id="sda-drapery" width="15" height="151" patternUnits="userSpaceOnUse">
+              <path d="M2 0V151M6 0Q10 76 6 151M10 0V151" stroke-width=".84" opacity=".63"/>
+            </pattern>
+            <pattern id="sda-fins" width="9" height="191" patternUnits="userSpaceOnUse" x="1285" y="260">
+              <path d="M1 0V191M5 0V191" stroke-width="1.7"/>
+              <path d="M6 0H9V191H6Z" fill="#957048" fill-opacity=".47" stroke="none"/>
+            </pattern>
+            <pattern id="sda-lace" patternUnits="userSpaceOnUse" x="814" y="309" width="46" height="46">
+              <g stroke-width="1.6">
+                <path d="m23 0 6 9 11-2-2 11 8 5-8 6 2 11-11-2-6 8-6-8-11 2 2-11-8-6 8-5L6 7l11 2Z"/>
+                <path d="m23 0-4 13-13-6 7 13-13 3 13 4-7 13 13-7 4 13 4-13 13 7-7-13 13-4-13-3 7-13-13 6Z"/>
+                <path d="m23 10 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z"/>
+              </g>
+            </pattern>
+            <pattern id="sda-reflection" width="79" height="22" patternUnits="userSpaceOnUse">
+              <path d="M0 1H79M0 9H49M55 9H79M8 16H79M3 21H28" stroke="white" stroke-width="2.7"/>
+              <path d="M2 5H79M28 13H63M7 19H64" stroke="white" stroke-width="1.1"/>
+            </pattern>
+            <mask id="sda-ripples" maskUnits="userSpaceOnUse" x="0" y="697" width="1672" height="136">
+              <rect x="0" y="697" width="1672" height="136" fill="url(#sda-reflection)" stroke="none"/>
+            </mask>
+            <linearGradient id="sda-window" x1="0%" y1="0%" x2="100%" y2="68%">
+              <stop stop-color="#c9b697" stop-opacity=".58"/>
+              <stop offset=".48" stop-color="#f8f2e6" stop-opacity=".58"/>
+              <stop offset="1" stop-color="#cfbda2" stop-opacity=".59"/>
+            </linearGradient>
+            <linearGradient id="sda-water" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop stop-color="#bab29d" stop-opacity=".44"/>
+              <stop offset="1" stop-color="#ece6d9" stop-opacity=".6"/>
+            </linearGradient>
+
+            <!-- A single pen-drawn frond repeated at different angles, like an engraved plate. -->
+            <g id="sda-frond" stroke-width="1.2">
+              <path d="M0 0Q96-90 212-10" stroke-width="2.4"/>
+              <path d="M9-7 1-33M16-13 11-44M24-18 21-48M32-22 33-54M39-25 44-58M47-28 55-60M56-31 64-61M64-33 76-64M73-35 86-65M82-36 98-65M91-37 111-63M101-37 121-62M110-37 133-60M119-36 144-56M128-35 156-52M137-34 165-47M146-32 174-42M155-30 180-36M164-28 188-30M174-25 199-24M184-21 205-19M194-17 211-13"/>
+              <path d="M10-7 12 22M17-13 22 21M24-18 31 16M31-22 41 13M39-25 51 10M47-28 63 9M55-31 73 6M64-33 85 4M73-35 96 2M82-36 107 2M91-37 119 2M101-37 130 1M111-36 142 2M121-36 153 4M131-35 164 6M141-33 175 7M151-31 187 7M161-29 197 6M171-26 205 5M181-22 210 2M192-18 212-4"/>
+            </g>
+            <g id="sda-palm">
+              <use href="#sda-frond" transform="rotate(-70) scale(.77 .67)"/>
+              <use href="#sda-frond" transform="rotate(-47) scale(.91 .66)"/>
+              <use href="#sda-frond" transform="rotate(-25) scale(.98 .71)"/>
+              <use href="#sda-frond" transform="rotate(-4) scale(.94 .8)"/>
+              <use href="#sda-frond" transform="rotate(23) scale(.83 .74)"/>
+              <use href="#sda-frond" transform="scale(-1 1) rotate(-80) scale(.82 .6)"/>
+              <use href="#sda-frond" transform="scale(-1 1) rotate(-58) scale(.92 .74)"/>
+              <use href="#sda-frond" transform="scale(-1 1) rotate(-34) scale(.86 .74)"/>
+              <use href="#sda-frond" transform="scale(-1 1) rotate(-11) scale(1 .74)"/>
+              <use href="#sda-frond" transform="scale(-1 1) rotate(15) scale(.88 .72)"/>
+            </g>
+            <g id="sda-leaf" stroke-width="1">
+              <path d="M0 0C-9-25-24-20-15-38M-8-16Q-28-12-29-28M-13-32Q-7-28-6-45M-14-27Q-26-42-28-37M-2-5Q-20-8-21-2M-1-4Q3-17 11-18M-7-11Q-7-20 1-27"/>
+              <path d="M-14-36q1-11-6-13 0 10 6 13M-19-31q-2-8-14-10 3 8 14 10M-27-23q0-10-10-10 2 7 10 10M-23-17q-7-8-16-2 7 5 16 2M-9-34q11-8 5-16-6 6-5 16M-6-15q-2-10 9-14-2 10-9 14M2-10q6-10 15-7-6 7-15 7M-14-4q-11-2-14 7 10 0 14-7"/>
+            </g>
+            <g id="sda-cluster">
+              <use href="#sda-leaf"/>
+              <use href="#sda-leaf" transform="rotate(64) scale(.7)"/>
+              <use href="#sda-leaf" transform="rotate(-58) scale(.77)"/>
+              <use href="#sda-leaf" transform="rotate(115) scale(.6)"/>
+            </g>
+            <g id="sda-olive">
+              <path d="M0-48Q-8-74-36-99M4-47Q4-68 27-95M-15-74l-2-23m26 29L-6-105m22 24 35-26m-87 15-21-11" stroke-width="3"/>
+              <use href="#sda-cluster" transform="translate(-34 -93) scale(.87)"/>
+              <use href="#sda-cluster" transform="translate(42 -96) scale(.91 .83)"/>
+              <use href="#sda-cluster" transform="translate(-12 -109) scale(.94 1.04)"/>
+              <use href="#sda-cluster" transform="translate(26 -119) rotate(30) scale(.82)"/>
+              <use href="#sda-cluster" transform="translate(7 -85) scale(.88 .75)"/>
+              <path d="M-22-49H22Q31-35 17 0H-17Q-31-34-22-49Z" fill="#f4ebdc" stroke-width="1.85"/>
+              <path d="M-22-46H22M13-45Q20-26 8-1H17Q29-30 22-45Z" fill="url(#sda-shade)" stroke-width=".85"/>
+            </g>
+            <g id="sda-grass" stroke-width="1.6">
+              <path d="M0 0Q-18-51-66-51Q-20-42 0 0Q-52-48-83-31M0 0Q-20-67-51-72Q-19-53 0 0Q-8-72-22-99Q-2-65 0 0Q5-43 53-65Q14-36 0 0Q13-83 41-92M0 0Q7-54 1-88M0 0Q26-48 73-46M0 0Q40-32 84-22M0 0Q27-30 39-28M0 0Q0-52-42-78M0 0Q-12-21-61-30M0 0Q-14-25-42-16M0 0Q-4-92 21-111"/>
+            </g>
+            <g id="sda-chair" stroke-width="1.3">
+              <path d="M-17-31H17L13-9H-13Z" fill="#f5efe2"/>
+              <path d="M-13-9-15 11M13-9 15 11M-8-9-7 11M8-9 7 11M-13-6H13M14-9l7-17"/>
+            </g>
+            <g id="sda-sunbed" stroke-width="1.65">
+              <path d="M0 0H66L95-32H46L26 0M0 0l-18 6v10h66l18-5V0ZM48 6H-18M48 6 66 0M-14 16v14M41 16v14M64 11v16M61 0l20-32" fill="#f5efe2"/>
+              <path d="M46-29H81M52 15l11-4v12H52ZM-12 18H40M-11 21H40"/>
+            </g>
+            <g id="sda-light">
+              <circle r="10.2" fill="#f5efe2" stroke-width="1.5"/>
+              <path d="M-4-9Q-12 0-4 9M3-10Q11 0 3 10M0-10V10M-9 3Q-2 6 9 3" stroke-width=".8"/>
+            </g>
+          </defs>
+
+          <!-- Construction lines and distant landscape -->
+          <g class="sda-detail" style="--delay: .08s">
+            <path d="M74 108H1598M72 224H1596M74 451H1598M68 672H1602M158 173V703M617 65V715M837 39V710M1056 65V715M1563 166V706" opacity=".48" stroke-dasharray="12 5 1 5" stroke-width=".86"/>
+            <path d="m151 231 14 14m-14 0 14-14m445-136 14 14m-14 0 14-14m425-14 14 14m-14 0 14-14m493 116 14 14m-14 0 14-14" opacity=".55"/>
+            <g opacity=".61">
+              <path d="M14 626V250Q7 122 26 6M0 638V190M1653 629Q1647 459 1644 345L1660 344 1671 624M1585 634L1595 435H1604L1599 634" stroke-width="3"/>
+              <use href="#sda-palm" transform="translate(16 185) scale(.86 .79)"/>
+              <use href="#sda-palm" transform="translate(503 253) scale(.58 .46)"/>
+              <use href="#sda-palm" transform="translate(1302 232) scale(.64 .61)"/>
+              <use href="#sda-palm" transform="translate(1654 345) scale(.83 1.06)"/>
+              <use href="#sda-palm" transform="translate(1596 442) scale(.49 .47)"/>
+              <use href="#sda-frond" transform="translate(46 -41) rotate(14) scale(1.85 1.93)"/>
+              <use href="#sda-frond" transform="translate(28 -27) rotate(32) scale(1.68 1.46)"/>
+              <use href="#sda-frond" transform="translate(43 -20) rotate(49) scale(1.46 1.36)"/>
+              <use href="#sda-frond" transform="translate(1651 -57) scale(-1.79 1.45) rotate(20)"/>
+              <use href="#sda-frond" transform="translate(1601 -13) scale(-1.21 1.36) rotate(42)"/>
+              <use href="#sda-frond" transform="translate(1710 -28) scale(-1.58 1.81) rotate(38)"/>
+            </g>
+            <path d="M6 496H29V459H39V430H43V454H52V418H68V475H75V462H79V445H86V473H95V399H99V365H102V312H104L105 275 106 310H108V346H111V373H114V405H118V471H124V441H129V432H135V446H139V475H154V433H174M100 471V402M107 476V355M56 421V479M63 421V479M127 444V473" opacity=".6"/>
+          </g>
+
+          <g id="sda-elevation">
+            <!-- The stones, soffits and glazing are drawn in the photograph's native coordinates. -->
+            <g fill="#f5f1e8">
+              <path d="M159 282V263Q159 235 218 235H618V124Q621 108 649 108H1029Q1056 108 1056 130V223H1501Q1564 223 1564 243V275L1557 286V450L1565 457V496L1510 505V666H193V508L159 500V445L305 427V353L170 292Z" stroke="none"/>
+              <path d="M159 277Q159 235 218 235H618V269H219Q172 269 159 277M1056 223H1501Q1564 223 1564 243V271Q1555 260 1500 260H1056Z M159 441H618V496H159ZM1056 450H1557Q1565 452 1565 460V496H1056ZM193 505H269V665H193ZM1396 504H1510V665H1396ZM617 662V125Q617 108 648 108H1028Q1056 108 1056 130V661H998V355Q998 217 837 143Q674 217 674 355V662Z" fill="url(#sda-stone)" stroke="none"/>
+              <path d="M159 282Q165 269 219 269H618V307H394L301 355 172 292ZM1056 260H1285V294H1056ZM617 130Q617 108 646 108V661H617ZM1029 108Q1056 108 1056 130V661H1029ZM159 493H617V502H196ZM1056 493H1564L1510 503H1056Z" fill="url(#sda-shade)" stroke="none"/>
+              <path d="M395 307H617V439H395ZM1056 294H1285V449H1056ZM268 501H617V661H268ZM1056 501H1396V661H1056ZM715 661V365H958V661Z" fill="url(#sda-window)" stroke="none"/>
+            </g>
+
+            <g class="sda-edge">
+              <path pathLength="1" d="M617 664V131Q617 108 648 108H1028Q1056 108 1056 130V664"/>
+              <path pathLength="1" d="M617 235H217Q159 235 159 263V282Q161 289 185 300L303 354M159 280Q168 269 214 269H617"/>
+              <path pathLength="1" d="M1056 223H1500Q1564 223 1564 243V279Q1559 260 1500 260H1056"/>
+              <path pathLength="1" d="M617 439H196Q159 439 159 451V500Q168 493 211 493H617M1056 450H1526Q1565 450 1565 458V500Q1555 493 1519 493H1056"/>
+              <path pathLength="1" d="M193 667V505L159 500M193 505 269 501H617M1056 501H1396L1510 505 1565 500M1510 505V662"/>
+              <path pathLength="1" d="M335 347V309L395 307H617M1056 294H1284V260M1557 267V450"/>
+              <path pathLength="1" d="M674 665V355C674 268 725 195 837 143C949 195 998 268 998 355V665"/>
+              <path pathLength="1" d="M685 662V356C685 278 729 206 837 159C945 206 987 278 987 356V662"/>
+              <path pathLength="1" d="M715 658V367C715 311 755 263 837 231C919 263 958 311 958 367V658"/>
+            </g>
+
+            <g class="sda-detail" style="--delay: .32s">
+              <path d="M645 108V660M1029 108V661M617 266H209Q174 266 160 275M1056 257H1507Q1558 257 1564 271M173 281Q181 272 219 272H617M1056 264H1283M173 282Q172 286 186 293L306 349M335 309V435M395 307V438M399 307V438M1283 292V449M1056 447H1557M617 436H196M617 490H206Q171 490 159 496M1056 490H1522Q1558 490 1565 496"/>
+              <path d="M184 625V504M200 616V505M1398 504H1509M1398 514H1509M1400 532H1509M1400 550H1509M1400 568H1509M1400 586H1509M1400 604H1509M1557 284 1564 279" opacity=".5" stroke-width=".9"/>
+              <path d="M252 310 306 332M291 293 325 307M354 277 392 306M398 277 423 306M449 277 468 304M514 277 526 304M575 277 581 304M1086 266 1079 289M1150 267 1136 289M1218 267 1196 289M1263 267 1238 289" opacity=".49"/>
+              <path d="M1285 262H1519Q1551 263 1557 270V450H1285Z" fill="url(#sda-fins)"/>
+              <path d="M400 311H616M1057 298H1279M268 506H616M1057 506H1395M268 501V662H614M1057 662H1396V501M273 501V659H615M1056 659H1392V501" stroke-width="2"/>
+              <path d="M409 311H450V437H409ZM586 311H615V437H586ZM1061 298H1108V448H1061ZM277 506H329V659H277ZM558 506H613V659H558ZM1058 506H1109V659H1058ZM1310 506H1388V659H1310ZM716 373H740V652H716ZM932 373H956V652H932Z" fill="url(#sda-drapery)" stroke-width=".94"/>
+              <path d="M451 307V438M455 307V438M554 307V438M558 307V438M1152 295V449M1155 295V449M1225 295V449M1228 295V449M380 503V661M385 503V661M503 503V661M508 503V661M1157 503V661M1161 503V661M1279 503V661M1283 503V661" stroke-width="2.1"/>
+              <path d="M321 388H617M1056 392H1284M321 391H617M1056 395H1284M377 389V436M431 389V436M487 389V436M544 389V436M600 389V436M1109 393V448M1168 393V448M1228 393V448M1282 393V448" stroke-width="1.15"/>
+              <path d="m462 350 29-33m-27 44 22-25m629 26 41-48m-41 63 25-29M350 569l21-27m-26 43 20-26M520 612l34-39m-41 36 34-39m745-18 16-21" opacity=".63"/>
+            </g>
+            <!-- Ribbed portal, filigree and pendants -->
+            <g class="sda-ribs">
+              <path pathLength="1" d="M688 660V357C688 281 732 211 837 166C942 211 984 281 984 357V660"/>
+              <path pathLength="1" d="M691 660V358C691 284 734 217 837 173C940 217 981 284 981 358V660"/>
+              <path pathLength="1" d="M694 660V359C694 288 737 222 837 180C937 222 978 288 978 359V660"/>
+              <path pathLength="1" d="M697 660V360C697 291 740 227 837 187C934 227 975 291 975 360V660"/>
+              <path pathLength="1" d="M700 660V361C700 295 742 233 837 194C932 233 972 295 972 361V660"/>
+              <path pathLength="1" d="M703 660V362C703 298 745 239 837 201C929 239 969 298 969 362V660"/>
+              <path pathLength="1" d="M706 660V363C706 302 747 245 837 208C927 245 966 302 966 363V660"/>
+              <path pathLength="1" d="M709 660V364C709 305 750 251 837 215C924 251 963 305 963 364V660"/>
+              <path pathLength="1" d="M712 660V366C712 308 752 257 837 223C922 257 960 308 960 366V660"/>
+            </g>
+            <g class="sda-detail" style="--delay: .64s">
+              <path d="M718 364C720 316 757 266 837 236C917 266 955 316 956 364Z" fill="url(#sda-lace)" stroke-width="2.15"/>
+              <path d="M715 367H958M715 372H958M715 496H958M715 500H958M784 370V657M789 370V657M891 370V657M896 370V657M763 370V657M914 370V657M715 657H958" stroke-width="2.4"/>
+              <path d="M791 516H889M791 529H889M806 614V536H873V614M811 612V541H868V612M815 610V545H864V610M839 545V610M793 648H888M754 616H781M893 616H922M744 460H932M744 479H932M788 374H892" stroke-width="1.2"/>
+              <path d="M835 373V419M822 374V451M852 373V441M838 374V517M847 374V495" stroke-width="1"/>
+              <use href="#sda-light" transform="translate(835 419) scale(1.18)"/>
+              <use href="#sda-light" transform="translate(822 451) scale(.88)"/>
+              <use href="#sda-light" transform="translate(852 441) scale(1)"/>
+              <use href="#sda-light" transform="translate(838 467) scale(.94)"/>
+              <use href="#sda-light" transform="translate(847 495) scale(.72)"/>
+              <use href="#sda-light" transform="translate(838 517) scale(.74)"/>
+              <path d="M699 662V610H718V662ZM705 609V604H712V609M702 614H715V659H702ZM957 662V610H976V662ZM963 609V604H970V609M960 614H973V659H960Z" fill="#f5f1e8" stroke-width="1.8"/>
+              <path d="M708 632V655M967 632V655" stroke-width="3"/>
+            </g>
+
+            <!-- Interior furnishings, planting and terrace -->
+            <g class="sda-detail" style="--delay: .76s">
+              <path d="M791 646V620H800V615H876V620H883V646ZM791 630H883M831 630V617M853 630V617M818 630V617M799 634H875M834 636V644M850 636V644M827 636H855" fill="#f5f1e8" stroke-width="1.2"/>
+              <path d="M392 605V525H434V607M405 574H436V586H405ZM421 586V612M409 647V612H438L444 631M443 651V621H502V652ZM445 633H501M455 622V611H494V621M511 649V616H545V649ZM511 631H545M520 631V616M475 624V633M489 424V416H529V438M490 426H531M1180 425H1218V448M1173 423 1181 440H1229L1238 422H1219V438" stroke-width="1.45"/>
+              <path d="M1190 506V552M1177 506V545M1204 506V549M1198 506V559M1170 610H1278M1170 614H1278M1172 615V650M1273 615V650"/>
+              <use href="#sda-light" transform="translate(1177 549) scale(.62)"/>
+              <use href="#sda-light" transform="translate(1189 554) scale(.92)"/>
+              <use href="#sda-light" transform="translate(1204 551) scale(.7)"/>
+              <use href="#sda-chair" transform="translate(1135 639) skewX(12) translate(-136 0) scale(.65 .91)"/>
+              <use href="#sda-chair" transform="translate(1151 639) scale(.6 .91)"/>
+              <use href="#sda-chair" transform="translate(1193 640) scale(.62 .93)"/>
+              <use href="#sda-chair" transform="translate(1219 640) scale(.62 .93)"/>
+              <use href="#sda-chair" transform="translate(1243 640) scale(.61 .93)"/>
+              <use href="#sda-chair" transform="translate(1264 640) scale(.59 .93)"/>
+              <use href="#sda-olive" transform="translate(626 672)"/>
+              <use href="#sda-olive" transform="translate(1047 672) scale(-.97 .98)"/>
+              <use href="#sda-olive" transform="translate(330 423) scale(.71 .57)"/>
+              <use href="#sda-cluster" transform="translate(216 411) scale(1.6 1.3)"/>
+              <use href="#sda-cluster" transform="translate(263 419) rotate(40) scale(1.26 1.41)"/>
+              <use href="#sda-cluster" transform="translate(182 435) rotate(-91) scale(1.18)"/>
+              <use href="#sda-cluster" transform="translate(212 429) rotate(-143) scale(1.34)"/>
+              <use href="#sda-cluster" transform="translate(239 431) rotate(162) scale(.98)"/>
+              <use href="#sda-cluster" transform="translate(275 429) rotate(-66) scale(.91)"/>
+              <use href="#sda-cluster" transform="translate(306 435) rotate(181) scale(.89)"/>
+              <use href="#sda-cluster" transform="translate(341 431) rotate(150) scale(.88)"/>
+              <use href="#sda-cluster" transform="translate(367 438) rotate(-165) scale(.92)"/>
+              <use href="#sda-cluster" transform="translate(395 432) rotate(148) scale(.72)"/>
+              <path d="M120 675V634H142V629L237 622 253 639 382 633H404V663L211 675ZM144 649H206L247 643H393Q403 643 403 654V661M141 669H205L244 662H397M178 648 176 627M205 647 201 625M228 644 221 624M251 642V663M205 648V672M145 541V677M142 541V677" fill="#f5f1e8" stroke-width="1.7"/>
+              <path d="M25 538 143 501 257 541 145 545ZM25 538 112 532 143 501 177 533 257 541M112 532 145 545 177 533M112 532H177M143 501V495" fill="#f5f1e8" stroke-width="1.8"/>
+              <path d="M280 654H355L347 676H287ZM288 658H351M298 652V638H313V652" fill="url(#sda-shade)"/>
+              <use href="#sda-cluster" transform="translate(306 638) scale(.46)"/>
+              <use href="#sda-sunbed" transform="translate(1344 647) scale(1.08 1.1)"/>
+              <use href="#sda-sunbed" transform="translate(1468 647) scale(1 1.13)"/>
+              <path d="M1422 682V647H1447V682ZM1423 650H1446M1345 647Q1351 639 1368 644L1385 643Q1372 659 1377 681L1352 679Q1357 656 1345 647Z" fill="#f5f1e8"/>
+              <path d="M1356 647Q1364 664 1357 679M1363 646Q1361 667 1366 679M1372 647 1370 676"/>
+            </g>
+          </g>
+
+          <g class="sda-detail" style="--delay: .9s">
+            <path d="M0 684 105 666H1597L1672 674M192 674H615M1058 674H1422M649 678H1029M0 699 92 690H680L702 681H972L995 690H1595L1672 699" opacity=".68"/>
+            <path d="M0 707 79 695H684L703 682H972L992 695H1608L1672 707V832H0Z" fill="url(#sda-water)" stroke-width="1.8"/>
+            <g mask="url(#sda-ripples)" opacity=".53">
+              <use href="#sda-elevation" transform="translate(0 1224) scale(1 -.8)"/>
+            </g>
+            <path d="M684 697H991M686 705H987M686 714H987M686 723H987M685 695V724M990 695V724M0 833H1672M0 840H1672M87 847H1586M185 882H1503M397 842 317 881M628 844 599 881M1045 844 1075 881M1273 842 1355 881" opacity=".78"/>
+            <path class="sda-glints" stroke-width="1.06" opacity=".63"/>
+            <g opacity=".85">
+              <use href="#sda-grass" transform="translate(34 666) scale(.79)"/>
+              <use href="#sda-grass" transform="translate(1637 669) scale(-.82 .74)"/>
+              <use href="#sda-grass" transform="translate(140 908) scale(1.52 1.04)"/>
+              <use href="#sda-grass" transform="translate(269 914) scale(-1.09 .88)"/>
+              <use href="#sda-grass" transform="translate(1340 916) scale(.92 .81)"/>
+              <use href="#sda-grass" transform="translate(1458 913) scale(-1.25 1.14)"/>
+              <use href="#sda-cluster" transform="translate(25 901) scale(1.74 1.56)"/>
+              <use href="#sda-cluster" transform="translate(400 899) scale(1.63 1.2)"/>
+              <use href="#sda-cluster" transform="translate(1262 903) scale(-1.45 1.27)"/>
+              <use href="#sda-cluster" transform="translate(1593 895) scale(1.73 1.62)"/>
+              <use href="#sda-grass" transform="translate(1634 912) scale(.87 1.04)"/>
+            </g>
+          </g>
+          <path class="sda-edge" pathLength="1" d="M0 694H683L703 681H972L993 694H1672"/>
+        </svg>
+        <img class="sda-photo" src="assets/facade.webp" width="1672" height="941" loading="lazy" alt="Villa Sadaf’s arched façade and pool at golden hour">
+        <input class="sda-slider" type="range" min="0" max="100" value="54" step="1" aria-label="Drawing coverage" aria-valuetext="54% drawing, 46% photograph">
+        <div class="sda-divider" aria-hidden="true">
+          <span><svg viewBox="0 0 38 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m10 2-7 7 7 7M28 2l7 7-7 7"/></svg></span>
         </div>
       </div>
-      <div class="facade reveal">
-        <div class="model">
-          <img src="assets/facade.webp" width="1672" height="941" alt="The villa’s arch and timber screens reflected in the pool">
-          <button class="pin active" aria-label="Explore the arch" style="--x:50%;--y:30%"></button>
-          <button class="pin" aria-label="Explore the timber screens" style="--x:81%;--y:36%"></button>
-          <button class="pin" aria-label="Explore the waterline" style="--x:36%;--y:81%"></button>
-        </div>
-        <button class="expand" data-photo="0" aria-label="View the full façade"><svg><use href="#right"/></svg></button>
-      </div>
-    </div>
+      <figcaption class="sda-choices" role="group" aria-label="Façade view">
+        <button type="button" data-cut="100" aria-pressed="false">Drawing</button>
+        <button type="button" data-cut="54" aria-pressed="true">Compare</button>
+        <button type="button" data-cut="0" aria-pressed="false">Photograph</button>
+      </figcaption>
+    </figure>
   </section>
-  <section id="interiors" class="interiors" aria-labelledby="interiors-title">
+  <section id="interiors" class="interiors" aria-label="Interiors">
     <div class="rooms">
-      <div class="room inward"><img src="assets/salon.webp" alt="Warm travertine and walnut in the double-height living room"></div>
-      <div class="room outward"><img src="assets/terrace.webp" loading="lazy" alt="View out from the salon to the palm-lined lagoon"></div>
-      <div class="room-shade"></div>
-      <div class="room-content">
-        <div class="small">02 &nbsp; / &nbsp; Interiors</div>
-        <h2 id="interiors-title" class="display">The <em>salon</em></h2>
-        <div class="view-picker" role="group" aria-label="Salon angle">
-          <button class="picked" aria-pressed="true">Inside</button><button aria-pressed="false">Looking out</button>
+      <div class="room-copy">
+        <div class="room-kicker small">02 <i></i> Interiors</div>
+        <div class="room-words" aria-live="polite">
+          <div class="room-title active" aria-hidden="false"><h2>The <em>salon</em></h2><p>A double-height room beneath the arch. Nine amber glass pendants carry the warm light down to the seating below.</p></div>
+          <div class="room-title" aria-hidden="true"><h2>The <em>suite</em></h2><p>Walnut fins screen the balcony. Beyond them, the view reaches over the palm crowns to the open water.</p></div>
+          <div class="room-title" aria-hidden="true"><h2>The <em>bath</em></h2><p>A skylight opens above a limestone bath. In the afternoon, the bronze screen casts its pattern across the stone.</p></div>
+          <div class="room-title" aria-hidden="true"><h2>The <em>terrace</em></h2><p>The glass doors slide away. From the edge of the rug, the stone terrace runs straight to the pool steps.</p></div>
+        </div>
+        <div class="room-tools">
+          <div class="room-tabs" role="group" aria-label="Select a room">
+            <button aria-label="Go to the salon" aria-pressed="true"><img src="assets/salon.webp" loading="lazy" alt=""></button>
+            <button aria-label="Go to the suite" aria-pressed="false"><img src="assets/suite.webp" loading="lazy" alt=""></button>
+            <button aria-label="Go to the bath" aria-pressed="false"><img src="assets/bath.webp" loading="lazy" alt=""></button>
+            <button aria-label="Go to the terrace" aria-pressed="false"><img src="assets/terrace.webp" loading="lazy" alt=""></button>
+          </div>
+          <div class="room-meter"><span id="room-number">01</span><i></i>04</div>
         </div>
       </div>
-      <button class="expand" data-photo="1" aria-label="View the salon photograph"><svg><use href="#right"/></svg></button>
+      <div class="room-view">
+        <div class="room-layer"><img loading="lazy" src="assets/salon.webp" alt="An ivory sofa below the amber pendant lights"></div>
+        <div class="room-layer"><img loading="lazy" src="assets/suite.webp" alt="A sea-facing bedroom with timber screens"></div>
+        <div class="room-layer"><img loading="lazy" src="assets/bath.webp" alt="A stone bath beside a courtyard of date palms"></div>
+        <div class="room-layer"><img loading="lazy" src="assets/terrace.webp" alt="The salon opening onto the pool terrace"></div>
+        <button class="expand" data-photo="1" aria-label="Open room photograph"><svg><use href="#expand"/></svg></button>
+      </div>
     </div>
   </section>
-  <section class="gallery paper" id="gallery" aria-labelledby="gallery-title">
-    <div class="section-cap"><span>03 &nbsp; / &nbsp; Gallery</span><i></i><svg><use href="#shell"/></svg></div>
-    <div class="gallery-heading">
-      <h2 class="display reveal" id="gallery-title">Seven <em>views</em></h2>
-      <div class="gallery-tools"><button aria-label="Previous view" class="circle prev"><svg><use href="#right"/></svg></button><button aria-label="Next view" class="circle next"><svg><use href="#right"/></svg></button></div>
+  <section id="grounds" aria-labelledby="grounds-heading">
+    <div class="site-plan">
+      <div class="grounds-photo">
+        <img src="assets/shore.webp" loading="lazy" alt="Aerial view of the house, garden and private beach">
+      </div>
+      <div class="grounds-shade"></div>
+      <div class="grounds-copy">
+        <div class="small room-kicker">03 <i></i> Grounds</div>
+        <h2 id="grounds-heading">Along the<br><em>shore</em></h2>
+        <div class="site-caption" aria-live="polite">
+          <h3>01 &nbsp; The courtyard</h3>
+          <p>At the heart of the upper floor, a garden brings daylight into the private rooms.</p>
+        </div>
+        <div class="site-controls">
+          <button class="circle prev" aria-label="Previous stop"><svg><use href="#right"/></svg></button>
+          <button class="circle next" aria-label="Next stop"><svg><use href="#right"/></svg></button>
+          <button data-photo="4" class="detail-photo">View photograph <svg><use href="#right"/></svg></button>
+        </div>
+      </div>
+      <div class="map-buttons" role="group" aria-label="Explore the grounds">
+        <button class="location" aria-pressed="true" aria-label="The courtyard" style="--mx:.5;--my:.22"><b>01</b><span>Courtyard</span></button>
+        <button class="location" aria-pressed="false" aria-label="The pool" style="--mx:.56;--my:.55"><b>02</b><span>Pool</span></button>
+        <button class="location" aria-pressed="false" aria-label="The beach" style="--mx:.63;--my:.78"><b>03</b><span>Beach</span></button>
+      </div>
     </div>
-    <div class="rail" aria-label="Villa photographs" role="group">
-      <button data-photo="0"><span><img loading="lazy" src="assets/facade.webp" alt="The villa and its reflection"></span><b>01</b>Poolside</button>
-      <button data-photo="1"><span><img loading="lazy" src="assets/salon.webp" alt="The sunlit central hall"></span><b>02</b>The salon</button>
-      <button data-photo="2"><span><img loading="lazy" src="assets/terrace.webp" alt="Looking out across the lagoon"></span><b>03</b>The terrace</button>
-      <button data-photo="3"><span><img loading="lazy" src="assets/sunset.webp" alt="The villa in the evening"></span><b>04</b>At sunset</button>
-      <button data-photo="4"><span><img loading="lazy" src="assets/aerial.webp" alt="Aerial photograph of the property"></span><b>05</b>From above</button>
-      <button data-photo="5"><span><img loading="lazy" src="assets/shore.webp" alt="The villa’s garden beside the beach"></span><b>06</b>The shoreline</button>
-      <button data-photo="6"><span><img loading="lazy" src="assets/dubai.webp" alt="The skyline beyond the villa"></span><b>07</b>Dubai skyline</button>
+  </section>
+  <section class="collection" id="gallery" aria-labelledby="gallery-title">
+    <div class="collection-head">
+      <div class="small room-kicker">04 <i></i> Gallery</div>
+      <h2 id="gallery-title" class="reveal">Villa <em>portraits</em></h2>
+      <button class="layout-mode"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 11h6v6h-6z"/></svg><span>Grid view</span></button>
     </div>
-    <div class="rail-track"><i></i></div>
+    <div class="exhibit" role="group" aria-label="Villa photographs"></div>
+    <div class="collection-foot">
+      <button aria-label="Previous view" class="circle prev"><svg><use href="#right"/></svg></button>
+      <div class="plate-name" aria-live="polite"><span class="small">01 / 10</span><h3>Poolside</h3></div>
+      <button aria-label="Next view" class="circle next"><svg><use href="#right"/></svg></button>
+    </div>
   </section>
 </main>
 <footer>
-  <img src="assets/shore.webp" loading="lazy" alt="">
+  <img src="assets/blue.webp" loading="lazy" alt="">
   <div class="end-title reveal"><svg aria-hidden="true"><use href="#shell"/></svg><p>Villa <em>Sadaf</em></p><button class="watch" data-watch><svg><use href="#play"/></svg>Play film</button></div>
   <div class="end-line"><span>Villa Sadaf &nbsp; / &nbsp; Dubai</span><span>Architectural concept</span><a href="#top">Back to top <svg><use href="#right"/></svg></a></div>
 </footer>
@@ -163,10 +445,10 @@
 <button class="shortcut" aria-label="Open section menu" aria-haspopup="dialog"><i></i><i></i></button>
 <dialog id="menu" aria-label="Navigation">
   <button class="circle dismiss" aria-label="Close navigation" autofocus><svg><use href="#close"/></svg></button>
-  <img src="assets/terrace.webp" loading="lazy" alt="">
+  <img src="assets/suite.webp" loading="lazy" alt="">
   <nav aria-label="Section navigation">
     <a href="#top">Villa <em>Sadaf</em></a>
-    <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#gallery">Gallery</a>
+    <a href="#tour">The Tour</a><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#grounds">Grounds</a><a href="#gallery">Gallery</a>
   </nav>
 </dialog>
 </body>

@@ -40,27 +40,44 @@
     still.src = poster;
     const cache = new Map();
     const request = new AbortController();
+    const ranges = new Set();
+    const overlap = 4;
     let canvas, ctx, decoder, bytes, offsets, video;
     let busy = false, dead = false, direction = 1;
-    let received = 0, target = 0, drawn = -1, nativeTarget = -1, timeout;
+    let received = 0, target = 0, drawn = -1, nativeTarget = -1;
+    let moving = false, blend = false, rangeBusy = false, canRange = true;
+    let networkTimer, decodeTimer, rangeTimer, settleTimer, idleTimer;
+
+    function trim(min, max) {
+      for (const [i, frame] of cache) {
+        if (i < min || i > max) {
+          frame.close();
+          cache.delete(i);
+        }
+      }
+    }
 
     function closeDecoder() {
       request.abort();
-      clearTimeout(timeout);
+      clearTimeout(networkTimer);
+      clearTimeout(decodeTimer);
+      clearTimeout(rangeTimer);
+      clearTimeout(settleTimer);
+      clearTimeout(idleTimer);
       if (decoder && decoder.state !== 'closed') decoder.close();
-      cache.forEach(frame => frame.close());
-      cache.clear();
+      trim(1, 0);
       bytes = offsets = decoder = null;
     }
 
     // Local files, low-memory devices and unsupported codecs use native video.
-    // Coalesce requests so repeated scroll updates cannot cancel an in-flight seek.
+    // One seek in flight at a time, always followed by the newest request.
     function syncNative() {
       if (dead || !video || video.readyState < 1 || video.seeking) return;
       const frame = Math.round(target);
       if (nativeTarget === frame) return;
+      if (!frame && nativeTarget < 0 && video.preload === 'metadata') return;
       nativeTarget = frame;
-      video.currentTime = Math.min((frame + 0.25) / FPS, Math.max(0, video.duration - 0.01));
+      video.currentTime = Math.min((frame + .25) / FPS, Math.max(0, video.duration - .01));
     }
 
     function useNative() {
@@ -72,51 +89,124 @@
       video.disablePictureInPicture = true;
       video.onloadedmetadata = syncNative;
       video.onseeked = () => {
-        video.style.opacity = '1';
+        if (drawn < 0 || nativeTarget === Math.round(target)) {
+          video.style.opacity = '1';
+          canvas?.remove();
+          canvas = ctx = null;
+        }
         syncNative();
       };
       video.src = movie;
     }
 
-    function paint() {
-      const frame = cache.get(Math.round(target));
-      if (!frame || drawn === target) return;
-      const low = cache.get(Math.floor(target)), high = cache.get(Math.ceil(target));
-      // Fractional motion between adjacent source frames at slow scrolling speeds.
-      const blend = low && high && low !== high;
-      ctx.drawImage(blend ? low : frame, 0, 0, canvas.width, canvas.height);
-      if (blend) {
-        ctx.globalAlpha = target % 1;
+    function paint(position = target) {
+      const index = Math.round(position), frame = cache.get(index);
+      if (!frame) return;
+      // Sub-frame motion is useful in the wide shots. At the arch and palm,
+      // adjacent frames move too far apart to mix without a double image.
+      const fraction = position % 1;
+      const mix = blend && position === target && fraction > .125 && fraction < .875;
+      const low = mix && cache.get(Math.floor(position));
+      const high = mix && cache.get(Math.ceil(position));
+      const sample = low && high ? position : index;
+      if (drawn === sample) return;
+      ctx.drawImage(low && high ? low : frame, 0, 0, canvas.width, canvas.height);
+      if (low && high) {
+        const t = (fraction - .125) / .75;
+        ctx.globalAlpha = t * t * (3 - 2 * t);
         ctx.drawImage(high, 0, 0, canvas.width, canvas.height);
         ctx.globalAlpha = 1;
       }
-      drawn = blend ? target : Math.round(target);
-      canvas.style.opacity = '1';
+      if (drawn < 0) canvas.style.opacity = '1';
+      drawn = sample;
     }
 
-    // Decode only the current ten-frame block and its neighbor in the scroll
-    // direction. Close the other frames explicitly to recycle GPU surfaces.
+    const block = index => Math.floor(index / GOP) * GOP;
+    const endOf = first => Math.min(first + GOP, LAST + 1);
+    const available = first => offsets[endOf(first)] <= received || ranges.has(first);
+
+    // A chapter jump can land several megabytes ahead of the progressive
+    // download. Fetch just that group after a short pause in the scrolling.
+    async function jump() {
+      rangeTimer = null;
+      if (dead || video || !offsets) return;
+      const first = block(Math.round(target));
+      if (available(first) || offsets[first] - received < 512 * 1024) return;
+      const start = offsets[first], end = offsets[endOf(first)];
+      rangeBusy = true;
+      try {
+        const response = await fetch(movie, {
+          headers: {Range: 'bytes=' + start + '-' + (end - 1)}, signal: request.signal
+        });
+        if (response.status !== 206 ||
+            response.headers.get('Content-Range') !== 'bytes ' + start + '-' + (end - 1) + '/' + bytes.length) {
+          canRange = false;
+          await response.body?.cancel();
+          return;
+        }
+        const data = new Uint8Array(await response.arrayBuffer());
+        if (dead || video) return;
+        if (data.length !== end - start) {
+          canRange = false;
+          return;
+        }
+        bytes.set(data, start);
+        ranges.add(first);
+      } catch {
+        canRange = false;
+      } finally {
+        rangeBusy = false;
+        pump();
+      }
+    }
+
+    function releaseOnIdle() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        const i = Math.round(target);
+        if (!busy) trim(i - 1, i + 1);
+      }, 1800);
+    }
+
+    function rest() {
+      moving = blend = false;
+      if (dead || video) return;
+      pump();
+      releaseOnIdle();
+    }
+
+    // Decode one ten-frame group. At a boundary, hold onto just the nearest
+    // four frames of the previous group while decoding the next one.
     async function pump() {
       if (dead || video) return;
       try {
         paint();
         if (busy || !decoder) return;
-        const here = Math.floor(Math.round(target) / GOP) * GOP;
+        const index = Math.round(target), here = block(index);
         const ahead = here + direction * GOP;
-        const first = cache.has(here) ? ahead : here;
-        if (first < 0 || first > LAST || cache.has(first)) return;
-        const end = Math.min(first + GOP, LAST + 1);
-        if (offsets[end] > received) return;
-        for (const [i, frame] of cache) {
-          const block = Math.floor(i / GOP) * GOP;
-          if (block !== here && block !== ahead) {
-            frame.close();
-            cache.delete(i);
+        const edge = direction > 0 ? ahead : here - 1;
+        let first = here;
+        if (cache.has(index)) {
+          if (!moving) return;
+          const next = index + direction;
+          if (next < 0 || next > LAST) return;
+          if (cache.has(next) || block(next) !== here) {
+            if (Math.abs(edge - index) > overlap || cache.has(edge)) return;
+            first = ahead;
           }
         }
+        if (first < 0 || first > LAST) return;
+        if (!available(first)) {
+          if (first === here && canRange && !rangeTimer && !rangeBusy)
+            rangeTimer = setTimeout(jump, 160);
+          return;
+        }
+        const end = endOf(first);
+        const keepPrevious = first > here || (first === here && direction > 0);
+        if (keepPrevious) trim(first - overlap, first - 1);
+        else trim(end, end + overlap - 1);
         busy = true;
-        clearTimeout(timeout);
-        timeout = setTimeout(useNative, 1800);
+        decodeTimer = setTimeout(useNative, 1800);
         for (let i = first; i < end; i++) {
           decoder.decode(new EncodedVideoChunk({
             type: i === first ? 'key' : 'delta',
@@ -126,9 +216,17 @@
         }
         await decoder.flush();
         if (dead || video) return;
-        if (!cache.has(end - 1)) throw new Error('Frame unavailable');
+        clearTimeout(decodeTimer);
         busy = false;
-        clearTimeout(timeout);
+        for (let i = first; i < end; i++) {
+          if (!cache.has(i)) throw new Error('Frame unavailable');
+        }
+        if (!moving) releaseOnIdle();
+        // During a fast fling show progress from a completed group only if
+        // it is still on the path to the latest target. Never rewind to it.
+        const candidate = Math.max(first, Math.min(end - 1, Math.round(target)));
+        if (moving && !cache.has(Math.round(target)) && drawn >= 0 &&
+            (candidate - drawn) * (target - candidate) > 0) paint(candidate);
         pump();
       } catch { useNative(); }
     }
@@ -136,13 +234,16 @@
     async function stream() {
       const response = await fetch(movie, {signal: request.signal});
       const length = Number(response.headers.get('Content-Length'));
+      if (dead || video) return;
       if (!response.ok || !length || !response.body) return useNative();
       bytes = new Uint8Array(length);
       const reader = response.body.getReader();
       for (;;) {
         const {done, value} = await reader.read();
         if (dead || video) return;
+        clearTimeout(networkTimer);
         if (done) break;
+        networkTimer = setTimeout(useNative, 8000);
         bytes.set(value, received);
         received += value.length;
         if (!decoder && received >= 4096) {
@@ -152,39 +253,55 @@
           canvas.width = 1920;
           canvas.height = 1080;
           ctx = canvas.getContext('2d', {alpha: false});
+          if (!ctx) return useNative();
           decoder = new VideoDecoder({
             output(frame) {
               if (dead || video) return frame.close();
               const i = Math.round(frame.timestamp * FPS / 1e6);
+              cache.get(i)?.close();
               cache.set(i, frame);
-              if (i === Math.round(target)) paint();
+              if (i === Math.round(target)) {
+                try { paint(); } catch { useNative(); }
+              }
             },
             error: useNative
           });
           decoder.configure(index.config);
         }
-        pump();
+        if (!busy && !cache.has(Math.round(target))) pump();
       }
       if (!decoder || received !== length) useNative();
+      else pump();
     }
 
     if (!window.VideoDecoder || !window.EncodedVideoChunk || location.protocol === 'file:' ||
         navigator.deviceMemory <= 4 || navigator.connection?.saveData) {
       useNative();
     } else {
-      timeout = setTimeout(useNative, 6500);
+      networkTimer = setTimeout(useNative, 6500);
       stream().catch(useNative);
     }
 
     return {
       seek(fraction) {
         if (dead || !Number.isFinite(fraction)) return;
-        const next = Math.round(Math.max(0, Math.min(1, fraction)) * LAST * 4) / 4;
+        const next = Math.round(Math.max(0, Math.min(1, fraction)) * LAST * 8) / 8;
         if (next === target) return;
-        direction = next > target ? 1 : -1;
+        if (block(Math.round(next)) !== block(Math.round(target))) {
+          clearTimeout(rangeTimer);
+          rangeTimer = null;
+        }
+        const step = next - target;
+        direction = step > 0 ? 1 : -1;
         target = next;
-        if (video) syncNative();
-        else pump();
+        if (video) return syncNative();
+        moving = true;
+        blend = Math.abs(step) < .75 &&
+          (target < 100 || (target > 130 && target < 144) || target > 184);
+        clearTimeout(idleTimer);
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(rest, 90);
+        pump();
       },
       destroy() {
         dead = true;

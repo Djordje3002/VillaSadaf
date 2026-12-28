@@ -1,28 +1,31 @@
 # Villa Sadaf
 
-[Open the interactive tour](https://djordje3002.github.io/VillaSadaf/)
+[Explore the villa](https://djordje3002.github.io/VillaSadaf/)
 
-![The pool and the arch at sunset](assets/sunset.webp)
+![The Dubai skyline reflected in the pool at sunset](assets/sunset.webp)
 
-An architectural concept for a waterfront residence in Dubai. Scroll through the skyline, approach the central arch and step inside the salon. The film follows the scroll position in both directions. The salon section then lets you turn back toward the water.
+Villa Sadaf is an interactive architectural study of a fictional waterfront house in Dubai. Its defining feature is a tall bronze arch that frames the view from the salon to the pool.
 
-## Exploring the villa
+## Explore
 
-- Use **Play film** for an uninterrupted, silent ten-second flight or **The Tour** to move through five chapters.
-- Select points on the façade to inspect the bronze lattice, timber fins and pool.
-- Switch between **Inside** and **Looking out** with the buttons or by scrolling.
-- Open any of seven images, then swipe or use the arrow keys. Escape closes the viewer.
+- **Light** · Drag the scale between the sun and moon to watch the house change from golden hour to blue hour.
+- **The tour** · Scroll in either direction through five chapters. Jump to a chapter, scrub the timeline or select **Auto tour** for a hands-free flight. **Play film** opens the original silent ten-second sequence.
+- **Architecture** · Slide the engraved elevation across the finished façade to compare the linework with the render.
+- **Interiors** · Scroll through the salon, suite, bath and terrace, or select a thumbnail to go straight to a room.
+- **Grounds** · Follow the numbered stops from the courtyard to the beach.
+- **Gallery** · Drag through ten views or switch to a grid. Select a photograph to enlarge it. Swipe or use the arrow keys to change pictures and Escape to close.
 
-## Running locally
+![The villa lit up at blue hour](assets/blue.webp)
 
-Open index.html directly, or run `python3 -m http.server 8000` from this directory and open [localhost](http://localhost:8000). All assets are local. There is no build step.
+## Run locally
 
-## Motion and media
+Run `python3 -m http.server 8000` in the repository root and open [localhost](http://localhost:8000). No build step or external asset service is required. GitHub Pages publishes the root of the main branch.
 
-- app.js maps scroll distance to the footage. The approach slows near the arch. Reduced-motion preferences switch the flight to discrete chapter views.
-- film.js uses WebCodecs when supported and native video seeking elsewhere. The decoder reads the sample table of this specific 241-frame H.264 encode, with one keyframe every ten frames. Update the timing and decoder constants when replacing the film.
-- gallery.js manages a keyboard-accessible photo dialog.
-- The concept images and Vidu flight are AI-generated visualizations. The property and its setting are fictional.
-- Cormorant Garamond and Plus Jakarta Sans are bundled with their SIL Open Font Licenses.
+## How the tour works
 
-Published on GitHub Pages from the root of the main branch.
+- `app.js` coordinates the native scroll position, arch transition, light control, chapter rail, interiors and gallery. Reduced motion switches the tour to discrete views and removes parallax.
+- `director.js` maps scroll distance to film frames with a monotone cubic curve, slowing the camera as it passes through the arch.
+- `film.js` uses WebCodecs when available, with native video seeking as a fallback. The sample reader expects this 241-frame H.264 encode with a ten-frame keyframe interval. Update the decoder constants and timing cues when replacing the clip.
+- `architecture.js` handles the SVG overlay, drawing sequence and comparison controls. `gallery.js` supplies the image list and keyboard-accessible viewer.
+
+The stills and the Vidu flight are AI-generated visualizations. Cormorant Garamond and Plus Jakarta Sans are bundled with their SIL Open Font Licenses.

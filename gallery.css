@@ -162,8 +162,8 @@ dialog.sdg-dialog::backdrop { background: transparent; }
 .sdg-strip {
   grid-area: 2 / 3;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  width: min(46vw, 748px);
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  width: min(50vw, 820px);
   gap: clamp(7px, .9vw, 16px);
 }
 .sdg-strip button { position: relative; min-height: 44px; }
@@ -180,6 +180,7 @@ dialog.sdg-dialog::backdrop { background: transparent; }
 }
 .sdg-strip button[aria-current]::before { opacity: 1; transform: scale(1.08, 1.14); }
 .sdg-strip img {
+  height: auto;
   display: block;
   width: 100%;
   min-width: 0;
@@ -221,7 +222,7 @@ dialog.sdg-dialog::backdrop { background: transparent; }
   }
   .sdg-title { grid-area: 2 / 1 / 3 / -1; justify-self: center; font-size: clamp(32px, 7vw, 56px); }
   .sdg-stage { grid-area: 3 / 1 / 4 / -1; margin-inline: calc(-1 * var(--sdg-inset)); }
-  .sdg-strip { grid-area: 4 / 1 / 5 / -1; width: 100%; gap: clamp(5px, 1.8vw, 14px); }
+  .sdg-strip { grid-area: 4 / 1 / 5 / -1; width: 100%; gap: clamp(5px, 1vw, 14px); }
   .sdg-prev { grid-area: 5 / 1; }
   .sdg-next { grid-area: 5 / 3; }
   .sdg-count { grid-area: 5 / 2; }

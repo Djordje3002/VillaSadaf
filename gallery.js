@@ -8,8 +8,12 @@
     ['sunset', 'At sunset', 'The villa and distant Dubai skyline seen from water level'],
     ['aerial', 'From above', 'Overhead view of the villa, central courtyard and pool'],
     ['shore', 'The shoreline', 'Private garden and palms along the edge of the beach'],
-    ['dubai', 'Dubai skyline', 'The waterfront below the Burj Khalifa at golden hour']
+    ['dubai', 'Dubai skyline', 'The waterfront below the Burj Khalifa at golden hour'],
+    ['suite', 'The suite', 'A sea-facing bedroom behind the walnut screen'],
+    ['bath', 'The bath', 'Stone bath beside a private courtyard'],
+    ['blue', 'Blue hour', 'The glow of the villa after sunset']
   ];
+  window.SadafPhotos = photos;
   const count = photos.length;
   const num = value => String(value).padStart(2, '0');
   const source = index => `assets/${photos[index][0]}.webp`;
